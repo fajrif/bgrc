@@ -1,30 +1,110 @@
 <%# Phone number with a country-code picker. Posts user[country_code] and user[phone];
     the controller joins them with User.join_phone before the record is saved.
-    The closed picker shows only the code, the open list shows the country name.
+    The button shows only the code, the open list shows the country name.
+    Typing a letter jumps to the next country whose name starts with it.
     locals: phone (the stored value, may be blank). %>
 <% code, local = User.split_phone(local_assigns[:phone]) %>
+<% selected_index = User::PHONE_COUNTRIES.index { |_, value| value == code } || User::PHONE_COUNTRIES.index { |_, value| value == User::DEFAULT_PHONE_CODE } %>
 <div class="bbcc-phone-field">
     <label class="bbcc-phone-label" for="user_phone">Phone Number</label>
-    <div class="bbcc-phone-row">
-        <select name="user[country_code]" id="user_country_code" class="bbcc-phone-code" aria-label="Country code">
-            <% User::PHONE_COUNTRY_CODES.each do |label, value| %>
-                <option value="<%= value %>" data-label="<%= label %>"<%= " selected" if value == code %>><%= label %></option>
-            <% end %>
-        </select>
-        <input type="tel" name="user[phone]" id="user_phone" class="bbcc-phone-number" inputmode="tel" autocomplete="tel-national" placeholder="Write your phone here" value="<%= local %>">
+    <div class="bbcc-phone-row" data-country-picker>
+        <div class="bbcc-phone-code">
+            <input type="hidden" name="user[country_code]" value="<%= code %>" data-country-value>
+            <button type="button" class="bbcc-phone-code-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code" data-country-button>(<%= code %>)</button>
+            <ul class="bbcc-phone-code-list" role="listbox" hidden data-country-list>
+                <% User::PHONE_COUNTRIES.each_with_index do |(name, value), index| %>
+                    <li role="option" tabindex="-1" data-value="<%= value %>" data-name="<%= name %>" data-code="(<%= value %>)" aria-selected="<%= index == selected_index %>"><%= "(#{value}) #{name}" %></li>
+                <% end %>
+            </ul>
+        </div>
+        <input type="tel" name="user[phone]" id="user_phone" class="bbcc-phone-number" inputmode="tel" autocomplete="tel-national" maxlength="20" pattern="[0-9 ()\-]{6,20}" title="Digits only, e.g. 812 3456 7890" placeholder="Write your phone here" value="<%= local %>">
     </div>
 </div>
 <script>
 (function () {
-    var sel = document.getElementById('user_country_code');
-    if (!sel) return;
-    // closed: "(+62)"; before the list opens, restore the country names
-    function showCode() { var o = sel.options[sel.selectedIndex]; if (o) o.textContent = '(' + o.value + ')'; }
-    function showNames() { Array.prototype.forEach.call(sel.options, function (o) { o.textContent = o.getAttribute('data-label'); }); }
-    showCode();
-    sel.addEventListener('mousedown', showNames);
-    sel.addEventListener('keydown', showNames);
-    sel.addEventListener('change', showCode);
-    sel.addEventListener('blur', showCode);
+    var root = document.querySelector('[data-country-picker]');
+    if (!root) return;
+    var input = root.querySelector('[data-country-value]');
+    var button = root.querySelector('[data-country-button]');
+    var list = root.querySelector('[data-country-list]');
+    var options = Array.prototype.slice.call(list.querySelectorAll('[role="option"]'));
+    var buffer = '', bufferTimer = null;
+
+    function open(state) {
+        list.hidden = !state;
+        button.setAttribute('aria-expanded', state ? 'true' : 'false');
+    }
+    function choose(option) {
+        input.value = option.getAttribute('data-value');
+        button.textContent = option.getAttribute('data-code');
+        options.forEach(function (o) { o.setAttribute('aria-selected', o === option ? 'true' : 'false'); });
+        open(false);
+        button.focus();
+    }
+    function activeIndex() {
+        return options.indexOf(document.activeElement);
+    }
+    // Type "i": focus moves to the first country starting with I. Typing "i" again
+    // moves to the next one, and a longer prefix such as "in" narrows the search.
+    function typeahead(ch) {
+        clearTimeout(bufferTimer);
+        bufferTimer = setTimeout(function () { buffer = ''; }, 800);
+        buffer += ch.toLowerCase();
+        var repeated = buffer.split('').every(function (c) { return c === buffer[0]; });
+        var start = Math.max(activeIndex(), 0);
+        var from = (buffer.length === 1 || repeated) ? start + 1 : start;
+        for (var k = 0; k < options.length; k++) {
+            var idx = (from + k) % options.length;
+            var name = options[idx].getAttribute('data-name').toLowerCase();
+            if (name.indexOf(buffer) === 0) {
+                open(true);
+                options[idx].focus();
+                options[idx].scrollIntoView({ block: 'nearest' });
+                return;
+            }
+        }
+    }
+    function isLetter(e) {
+        return e.key && e.key.length === 1 && /[a-z]/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey;
+    }
+
+    button.addEventListener('click', function () {
+        open(list.hidden);
+        if (!list.hidden) {
+            var sel = options.filter(function (o) { return o.getAttribute('aria-selected') === 'true'; })[0];
+            (sel || options[0]).focus();
+        }
+    });
+    button.addEventListener('keydown', function (e) {
+        if (isLetter(e)) { e.preventDefault(); typeahead(e.key); return; }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            open(true);
+            options[e.key === 'ArrowDown' ? 0 : options.length - 1].focus();
+        }
+        if (e.key === 'Escape') open(false);
+    });
+    options.forEach(function (o, index) {
+        o.addEventListener('click', function () { choose(o); });
+        o.addEventListener('keydown', function (e) {
+            if (isLetter(e)) { e.preventDefault(); typeahead(e.key); return; }
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(o); }
+            if (e.key === 'Escape') { open(false); button.focus(); }
+            if (e.key === 'ArrowDown') { e.preventDefault(); options[(index + 1) % options.length].focus(); }
+            if (e.key === 'ArrowUp') { e.preventDefault(); options[(index - 1 + options.length) % options.length].focus(); }
+        });
+    });
+    document.addEventListener('click', function (e) {
+        if (!root.contains(e.target)) open(false);
+    });
+
+    // phone number: digits, spaces, dashes and brackets only (typed or pasted)
+    var phone = document.getElementById('user_phone');
+    if (phone) {
+        phone.addEventListener('input', function () {
+            var clean = phone.value.replace(/[^0-9 \-()]/g, '');
+            if (clean !== phone.value) phone.value = clean;
+        });
+    }
 })();
 </script>

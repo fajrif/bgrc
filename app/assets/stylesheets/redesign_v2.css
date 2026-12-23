@@ -1454,16 +1454,33 @@ button.bbcc-teeslot.is-selected, button.bbcc-teeslot.is-selected:hover { backgro
 /* ===== Phone field with country code (sign-up, account, Google sign-up) ===== */
 .bbcc-phone-field { margin-bottom: 18px; }
 .bbcc-phone-label { display: block; margin: 0 0 8px; font-family: var(--bbcc-font-title); font-size: 21px; font-weight: 400; color: var(--bbcc-ink); }
-.bbcc-phone-row { display: flex; gap: 10px; }
-.bbcc-phone-row select,
+.bbcc-phone-row { display: flex; gap: 10px; align-items: stretch; }
 .bbcc-phone-row input {
   height: 56px; border: 1px solid var(--bbcc-ink); border-radius: 0; background: var(--bbcc-bg);
-  font-family: var(--bbcc-font-body); font-size: 15px; color: var(--bbcc-ink); padding: 0 16px; min-width: 0;
+  font-family: var(--bbcc-font-body); font-size: 15px; color: var(--bbcc-ink); padding: 0 16px; min-width: 0; flex: 1 1 auto;
 }
-.bbcc-phone-code { flex: 0 0 150px; }
-.bbcc-phone-number { flex: 1 1 auto; }
-.bbcc-phone-row select:focus, .bbcc-phone-row input:focus { outline: none; border-color: var(--bbcc-search-btn); box-shadow: 0 0 0 1px var(--bbcc-search-btn); }
-.bbcc-phone-code { appearance: auto; }
+.bbcc-phone-row input:focus { outline: none; border-color: var(--bbcc-search-btn); box-shadow: 0 0 0 1px var(--bbcc-search-btn); }
+
+/* country code picker: the closed button shows "(+62)" only */
+.bbcc-phone-code { position: relative; flex: 0 0 116px; }
+.bbcc-phone-code-btn {
+  display: block; width: 100%; height: 56px; margin: 0; padding: 0 40px 0 14px; text-align: left;
+  border: 1px solid var(--bbcc-ink); border-radius: 0; background: var(--bbcc-bg);
+  font-family: var(--bbcc-font-body); font-size: 15px; color: var(--bbcc-ink); white-space: nowrap;
+}
+.bbcc-phone-code-btn:focus, .bbcc-phone-code-btn[aria-expanded="true"] { outline: none; border-color: var(--bbcc-search-btn); box-shadow: 0 0 0 1px var(--bbcc-search-btn); }
+.bbcc-phone-code-btn::after {
+  content: ""; position: absolute; right: 18px; top: 50%; width: 7px; height: 7px;
+  border-right: 2px solid var(--bbcc-ink); border-bottom: 2px solid var(--bbcc-ink);
+  transform: translateY(-70%) rotate(45deg); pointer-events: none;
+}
+.bbcc-phone-code-list {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; min-width: 250px; max-height: 300px; overflow-y: auto;
+  margin: 0; padding: 6px 0; list-style: none; background: var(--bbcc-bg); border: 1px solid var(--bbcc-ink);
+}
+.bbcc-phone-code-list[hidden] { display: none; }
+.bbcc-phone-code-list li { padding: 10px 16px; font-size: 15px; color: var(--bbcc-ink); cursor: pointer; white-space: nowrap; }
+.bbcc-phone-code-list li:hover, .bbcc-phone-code-list li:focus, .bbcc-phone-code-list li[aria-selected="true"] { background: var(--bbcc-bg-alt); outline: none; }
 
 /* ===== Court slot picker: tap to select (no drag) ===== */
 .bbcc-slot-hint { margin: 0 0 10px; font-size: 13px; color: var(--bbcc-ink-soft); }
