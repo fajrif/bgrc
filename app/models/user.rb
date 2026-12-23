@@ -24,13 +24,13 @@ class User < ApplicationRecord
 	# Country codes offered on the phone field. Each code is the prefix stored in
 	# front of the local number, e.g. "+62 81234567".
 	PHONE_COUNTRY_CODES = {
-		"Indonesia (+62)" => "+62", "Australia (+61)" => "+61", "Singapore (+65)" => "+65",
-		"Malaysia (+60)" => "+60", "Thailand (+66)" => "+66", "Philippines (+63)" => "+63",
-		"Vietnam (+84)" => "+84", "Hong Kong (+852)" => "+852", "Taiwan (+886)" => "+886",
-		"China (+86)" => "+86", "Japan (+81)" => "+81", "South Korea (+82)" => "+82",
-		"India (+91)" => "+91", "United Arab Emirates (+971)" => "+971",
-		"United Kingdom (+44)" => "+44", "Netherlands (+31)" => "+31", "Germany (+49)" => "+49",
-		"France (+33)" => "+33", "Russia (+7)" => "+7", "United States / Canada (+1)" => "+1"
+		"(+62) Indonesia" => "+62", "(+61) Australia" => "+61", "(+65) Singapore" => "+65",
+		"(+60) Malaysia" => "+60", "(+66) Thailand" => "+66", "(+63) Philippines" => "+63",
+		"(+84) Vietnam" => "+84", "(+852) Hong Kong" => "+852", "(+886) Taiwan" => "+886",
+		"(+86) China" => "+86", "(+81) Japan" => "+81", "(+82) South Korea" => "+82",
+		"(+91) India" => "+91", "(+971) United Arab Emirates" => "+971",
+		"(+44) United Kingdom" => "+44", "(+31) Netherlands" => "+31", "(+49) Germany" => "+49",
+		"(+33) France" => "+33", "(+7) Russia" => "+7", "(+1) United States / Canada" => "+1"
 	}.freeze
 	DEFAULT_PHONE_CODE = "+62"
 

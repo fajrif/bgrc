@@ -1460,7 +1460,7 @@ button.bbcc-teeslot.is-selected, button.bbcc-teeslot.is-selected:hover { backgro
   height: 56px; border: 1px solid var(--bbcc-ink); border-radius: 0; background: var(--bbcc-bg);
   font-family: var(--bbcc-font-body); font-size: 15px; color: var(--bbcc-ink); padding: 0 16px; min-width: 0;
 }
-.bbcc-phone-code { flex: 0 0 44%; }
+.bbcc-phone-code { flex: 0 0 150px; }
 .bbcc-phone-number { flex: 1 1 auto; }
 .bbcc-phone-row select:focus, .bbcc-phone-row input:focus { outline: none; border-color: var(--bbcc-search-btn); box-shadow: 0 0 0 1px var(--bbcc-search-btn); }
 .bbcc-phone-code { appearance: auto; }

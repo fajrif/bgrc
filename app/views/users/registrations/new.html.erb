@@ -9,10 +9,8 @@
 <h1 class="bbcc-auth-title">Register</h1>
 <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), wrapper: :vertical_form_plain, html: { class: "bbcc-auth-formbody" }) do |f| %>
   <%= f.input :full_name, label: "Full Name", placeholder: "Write your name here" %>
-  <div class="bbcc-auth-cols">
-    <%= f.input :email, label: "Email Address", placeholder: "Write your email here" %>
-    <%= render "shared/phone_field", phone: f.object.phone %>
-  </div>
+  <%= f.input :email, label: "Email Address", placeholder: "Write your email here" %>
+  <%= render "shared/phone_field", phone: f.object.phone %>
   <%= f.input :password, label: "Password", placeholder: "Write your password here", input_html: { autocomplete: "new-password" } %>
   <%= f.input :password_confirmation, label: "Password Confirmation", placeholder: "Write your password here", input_html: { autocomplete: "new-password" } %>
   <div class="bbcc-auth-terms">
